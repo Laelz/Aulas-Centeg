@@ -19,12 +19,27 @@ const cabecalho = ref([
   { title: 'Idade', key: 'idade' },
   { title: 'Turma', key: 'turma' },
   { title: 'Curso', key: 'curso' },
+  { title: 'Ações', key: 'acoes' },
 ]);
 
 const items = ref([]);
 
 function adicionarAluno() {
-alert("Adicionar aluno");
+  items.value.push(aluno.value)
+
+  aluno.value = {
+  nome: null,
+  sobrenome: null,
+  email: null,
+  idade: null,
+  turma: null,
+  curso: null,
+};
+
+alert("Aluno Adicionado com Sucesso!!");
+
+adicionar.value = false;
+
 }
 </script>
 
@@ -47,8 +62,8 @@ alert("Adicionar aluno");
           <v-col cols="12">
             <v-dialog v-model="adicionar" width="800px">
               <v-card title="Adicionar aluno">
-                <v-card-text>
-                  <v-form @submit.prevent="adicionarAluno">
+                <v-form @submit.prevent="adicionarAluno">
+                  <v-card-text>
                     <v-container>
                       <v-row>
                         <v-col cols="12" md="6">
@@ -102,24 +117,64 @@ alert("Adicionar aluno");
                         </v-col>
                       </v-row>
                     </v-container>
-                    <v-btn class="ms-auto" text="Cancelar" @click="adicionar = false"></v-btn>
-                    <v-btn type="submit" text="Enviar"></v-btn>
-                  </v-form>
-                </v-card-text>
-                <template v-slot:actions> </template>
+                  </v-card-text>
+                  <v-card-actions class="d-flex flex-wrap justify-end ga-2 pt-4">
+                    <v-btn type="button" variant="text" @click="adicionar = false">
+                      Cancelar
+                    </v-btn>
+                    <v-btn type="submit" color="primary" variant="flat"> Enviar </v-btn>
+                  </v-card-actions>
+                </v-form>
               </v-card>
             </v-dialog>
           </v-col>
-          <v-col cols="auto"><v-btn>Pesquisar</v-btn> </v-col>
-          <v-col cols="auto"><v-btn>Limpar</v-btn> </v-col>
-          <v-col cols="auto"><v-btn @click="adicionar = true">Adicionar</v-btn> </v-col>
           <v-col cols="12">
-            <v-data-table
-              :headers="cabecalho"
-              :items="items"
-              item-value="id"
-              hide-default-footer
-            ></v-data-table>
+            <div class="d-flex flex-wrap align-center ga-2">
+              <v-btn variant="outlined">Pesquisar</v-btn>
+              <v-btn variant="text">Limpar</v-btn>
+              <v-btn color="primary" class="ms-sm-auto" @click="adicionar = true">
+                Adicionar aluno
+              </v-btn>
+            </div>
+          </v-col>
+
+          <v-col cols="12">
+            <v-card variant="outlined" class="rounded-lg">
+              <v-card-title class="px-4 py-3"> Alunos cadastrados </v-card-title>
+              <v-data-table :headers="cabecalho" :items="items" item-value="id" hide-default-footer>
+                <template #item.acoes="{ item }">
+                  <div class="d-flex ga-1">
+                    <v-tooltip text="Editar aluno" location="top">
+                      <template #activator="{ props }">
+                        <v-btn
+                          v-bind="props"
+                          icon="mdi-pencil"
+                          size="small"
+                          variant="text"
+                          color="primary"
+                          aria-label="Editar aluno"
+                          @click.stop="editarAluno(item)"
+                        />
+                      </template>
+                    </v-tooltip>
+
+                    <v-tooltip text="Excluir aluno" location="top">
+                      <template #activator="{ props }">
+                        <v-btn
+                          v-bind="props"
+                          icon="mdi-delete"
+                          size="small"
+                          variant="text"
+                          color="error"
+                          aria-label="Excluir aluno"
+                          @click.stop="excluirAluno(item)"
+                        />
+                      </template>
+                    </v-tooltip>
+                  </div>
+                </template>
+              </v-data-table>
+            </v-card>
           </v-col>
         </v-row>
       </v-container>

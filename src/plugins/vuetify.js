@@ -19,6 +19,7 @@ import {
   VMain,
   VRow,
   VSpacer,
+  VTooltip,
 } from 'vuetify/components'
 
 export const vuetify = createVuetify({
@@ -42,6 +43,7 @@ export const vuetify = createVuetify({
     VMain,
     VRow,
     VSpacer,
+    VTooltip,
   },
   theme: {
     defaultTheme: 'alunos',
