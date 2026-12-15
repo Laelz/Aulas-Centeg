@@ -20,6 +20,7 @@ import {
   VRow,
   VSpacer,
   VTooltip,
+  VSnackbar,
 } from 'vuetify/components'
 
 export const vuetify = createVuetify({
@@ -44,6 +45,7 @@ export const vuetify = createVuetify({
     VRow,
     VSpacer,
     VTooltip,
+    VSnackbar,
   },
   theme: {
     defaultTheme: 'alunos',
