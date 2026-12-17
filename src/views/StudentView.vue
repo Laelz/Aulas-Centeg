@@ -1,9 +1,54 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 const adicionar = ref(false);
+const dialogFormulario = ref(false);
+const dialogExclusao = ref(false);
+const idEditando = ref(null);
 
-const aluno = ref({
+const modoEdicao = computed(() => idEditando.value !== null);
+
+function abrirAdicionar() {
+  idEditando.value = null
+  aluno.value = alunoVazio()
+  dialogFormulario.value = true
+}
+
+let proximoId = 1;
+
+function adicionarAluno() {
+  if (modoEdicao.value) {
+   const indice = items.value.findIndex((a) => a.id === idEditando.value)
+
+   if (indice > -1) {
+    items.value[indice] = {...aluno.value, id: idEditando.value}
+   }
+  } else {
+    items.value.push({...aluno.value, id: proximoId++})
+    notificar('Aluno adicionado com sucesso!')
+  }
+   fecharFormulario()
+}
+
+function editarAluno(item) {
+  idEditando.value = item.id;
+  aluno.value = { ...item };
+  dialogFormulario.value = true;
+}
+
+function fecharFormulario() {
+  dialogFormulario.value = false
+  idEditando.value = null
+  aluno.value = alunoVazio()
+}
+
+const snackbar = ref({ mostrar: false, texto: '' })
+
+function notificar(texto) {
+  snackbar.value = {mostrar: true, texto: texto}
+}
+
+const alunoVazio = () => ({
   nome: null,
   sobrenome: null,
   email: null,
@@ -11,6 +56,8 @@ const aluno = ref({
   turma: null,
   curso: null,
 })
+
+const aluno = ref(alunoVazio());
 
 const cabecalho = ref([
   { title: 'Nome', key: 'nome' },
@@ -23,24 +70,6 @@ const cabecalho = ref([
 ]);
 
 const items = ref([]);
-
-function adicionarAluno() {
-  items.value.push(aluno.value)
-
-  aluno.value = {
-  nome: null,
-  sobrenome: null,
-  email: null,
-  idade: null,
-  turma: null,
-  curso: null,
-};
-
-alert("Aluno Adicionado com Sucesso!!");
-
-adicionar.value = false;
-
-}
 </script>
 
 <template>
@@ -60,8 +89,11 @@ adicionar.value = false;
       <v-container class="py-8">
         <v-row>
           <v-col cols="12">
-            <v-dialog v-model="adicionar" width="800px">
-              <v-card title="Adicionar aluno">
+            <v-dialog v-model="dialogFormulario" width="800px" persistent>
+              <v-card
+                :title="modoEdicao ? 'Editar Aluno' : 'Adicionar aluno'"
+                :prepend-icon="modoEdicao ? 'mdi-account-edit' : 'mdi-account-plus'"
+              >
                 <v-form @submit.prevent="adicionarAluno">
                   <v-card-text>
                     <v-container>
@@ -72,6 +104,8 @@ adicionar.value = false;
                             :counter="20"
                             label="Nome"
                             required
+                            :rules="[obrigatorio]"
+                            prepend-inner-icon="mdi-account"
                           ></v-text-field>
                         </v-col>
 
@@ -81,6 +115,8 @@ adicionar.value = false;
                             :counter="20"
                             label="Sobrenome"
                             required
+                            :rules="[obrigatorio]"
+                            prepend-inner-icon="mdi-account-outline"
                           ></v-text-field>
                         </v-col>
 
@@ -89,6 +125,8 @@ adicionar.value = false;
                             v-model="aluno.email"
                             label="E-mail"
                             required
+                            :rules="[obrigatorio]"
+                            prepend-inner-icon="mdi-email-outline"
                           ></v-text-field>
                         </v-col>
                         <v-col cols="12" md="6">
@@ -97,6 +135,8 @@ adicionar.value = false;
                             type="Number"
                             label="Idade"
                             required
+                            :rules="[obrigatorio]"
+                            prepend-inner-icon="mdi-cake-varient-outline"
                           ></v-text-field>
                         </v-col>
                         <v-col cols="12" md="6">
@@ -105,6 +145,8 @@ adicionar.value = false;
                             :counter="20"
                             label="Turma"
                             required
+                            :rules="[obrigatorio]"
+                            prepend-inner-icon="mdi-google-classroom"
                           ></v-text-field>
                         </v-col>
                         <v-col cols="12" md="6">
@@ -113,16 +155,24 @@ adicionar.value = false;
                             :counter="20"
                             label="Curso"
                             required
+                            :rules="[obrigatorio]"
+                            prepend-inner-icon="mdi-school-outline"
                           ></v-text-field>
                         </v-col>
                       </v-row>
                     </v-container>
                   </v-card-text>
                   <v-card-actions class="d-flex flex-wrap justify-end ga-2 pt-4">
-                    <v-btn type="button" variant="text" @click="adicionar = false">
-                      Cancelar
+                    <v-btn type="button" variant="text" @click="fecharFormulario"> Cancelar </v-btn>
+
+                    <v-btn
+                      type="submit"
+                      color="primary"
+                      variant="flat"
+                      prepend-icon="mdi-content-save-outline"
+                    >
+                      {{ modoEdicao ? 'Salvar': 'Enviar'}}
                     </v-btn>
-                    <v-btn type="submit" color="primary" variant="flat"> Enviar </v-btn>
                   </v-card-actions>
                 </v-form>
               </v-card>
@@ -132,7 +182,7 @@ adicionar.value = false;
             <div class="d-flex flex-wrap align-center ga-2">
               <v-btn variant="outlined">Pesquisar</v-btn>
               <v-btn variant="text">Limpar</v-btn>
-              <v-btn color="primary" class="ms-sm-auto" @click="adicionar = true">
+              <v-btn color="primary" class="ms-sm-auto" @click="abrirAdicionar">
                 Adicionar aluno
               </v-btn>
             </div>
@@ -141,14 +191,20 @@ adicionar.value = false;
           <v-col cols="12">
             <v-card variant="outlined" class="rounded-lg">
               <v-card-title class="px-4 py-3"> Alunos cadastrados </v-card-title>
-              <v-data-table :headers="cabecalho" :items="items" item-value="id" hide-default-footer>
+              <v-data-table
+                :headers="cabecalho"
+                :items="items"
+                item-value="id"
+                hide-default-footer
+                no-data-text="Nenhum aluno cadastrado"
+              >
                 <template #item.acoes="{ item }">
-                  <div class="d-flex ga-1">
+                  <div class="d-flex justify-end ga-1">
                     <v-tooltip text="Editar aluno" location="top">
                       <template #activator="{ props }">
                         <v-btn
                           v-bind="props"
-                          icon="mdi-pencil"
+                          icon="mdi-pencil-outline"
                           size="small"
                           variant="text"
                           color="primary"
@@ -162,12 +218,12 @@ adicionar.value = false;
                       <template #activator="{ props }">
                         <v-btn
                           v-bind="props"
-                          icon="mdi-delete"
+                          icon="mdi-delete-outline"
                           size="small"
                           variant="text"
                           color="error"
                           aria-label="Excluir aluno"
-                          @click.stop="excluirAluno(item)"
+                          @click.stop="confirmarExclusao(item)"
                         />
                       </template>
                     </v-tooltip>
@@ -178,6 +234,9 @@ adicionar.value = false;
           </v-col>
         </v-row>
       </v-container>
+      <v-snackbar v-model="snackbar.mostrar" color="success" timeout="2500">
+        {{ snackbar.texto }}
+      </v-snackbar>
     </v-main>
   </v-app>
 </template>
