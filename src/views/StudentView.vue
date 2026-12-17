@@ -5,6 +5,19 @@ const adicionar = ref(false);
 const dialogFormulario = ref(false);
 const dialogExclusao = ref(false);
 const idEditando = ref(null);
+const alunoParaExcluir = ref(null)
+
+function confirmarExclusao(item) {
+  alunoParaExcluir.value = item
+  dialogExclusao.value = true
+}
+
+function excluirAluno() {
+  items.value = items.value.filter((a) => a.id !== alunoParaExcluir.value.id)
+  dialogExclusao.value = false
+  alunoParaExcluir.value = null
+  notificar('Aluno excluído.')
+}
 
 const modoEdicao = computed(() => idEditando.value !== null);
 
@@ -175,6 +188,28 @@ const items = ref([]);
                     </v-btn>
                   </v-card-actions>
                 </v-form>
+              </v-card>
+            </v-dialog>
+
+            <v-dialog v-model="dialogExclusao" max-width="440px">
+              <v-card prepend-icon="mdi-alert-circle-outline" title="Excluir aluno">
+                <v-card-text>
+                  Tem certeza que deseja exluir
+                  <strong>
+                    {{ alunoParaExcluir?.nome + ' ' + alunoParaExcluir?.sobrenome }}
+                  </strong>
+                  ? Esta ação não pode ser desfeita.
+                </v-card-text>
+                <v-card-actions class="justify-end ga-2">
+                  <v-btn variant="text" @click="dialogExclusao = false">Cancelar</v-btn>
+                  <v-btn
+                    color="error"
+                    variant="flat"
+                    prepend-icon="mdi-delete"
+                    @click="excluirAluno"
+                    >Excluir</v-btn
+                  >
+                </v-card-actions>
               </v-card>
             </v-dialog>
           </v-col>
